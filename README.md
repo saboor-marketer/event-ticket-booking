@@ -42,9 +42,6 @@ event-ticket-booking/
 ├── js/
 │   └── main.js             # Main JavaScript with utilities and Local Storage helpers
 │
-├── assets/
-│   └── images/             # Image assets directory
-│
 └── README.md               # Project documentation
 ```
 
