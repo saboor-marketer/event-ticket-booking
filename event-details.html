@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - EventHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🎪 EventHub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="events.html">Events</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="favorites.html">Favorites</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="my-tickets.html">My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                </ul>
+                <button class="theme-toggle">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Event Details Container -->
+    <section class="py-5">
+        <div class="container" id="event-details-container">
+            <!-- Event details will be rendered here -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h4>EventHub</h4>
+                    <p>Your one-stop platform for discovering and booking amazing events.</p>
+                </div>
+                <div class="col-md-2">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html" class="footer-link">Home</a></li>
+                        <li><a href="events.html" class="footer-link">Events</a></li>
+                        <li><a href="favorites.html" class="footer-link">Favorites</a></li>
+                        <li><a href="my-tickets.html" class="footer-link">My Tickets</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2">
+                    <h5>Categories</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="events.html" class="footer-link">Technology</a></li>
+                        <li><a href="events.html" class="footer-link">Music</a></li>
+                        <li><a href="events.html" class="footer-link">Arts</a></li>
+                        <li><a href="events.html" class="footer-link">Business</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <p>Email: info@eventhub.com</p>
+                    <p>Phone: +1 (555) 123-4567</p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="footer-link">Facebook</a>
+                        <a href="#" class="footer-link">Twitter</a>
+                        <a href="#" class="footer-link">Instagram</a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <p class="text-center mb-0">&copy; 2026 EventHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Render Event Details
+        function renderEventDetails(eventId) {
+            const event = getEventById(eventId);
+            if (!event) {
+                document.getElementById('event-details-container').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Event Not Found</h3>
+                        <p>The event you're looking for doesn't exist.</p>
+                        <a href="events.html" class="btn btn-primary mt-3">Browse Events</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const isFavorite = Storage.get('favorites', []).includes(event.id);
+            const isSoldOut = event.availableSeats === 0;
+
+            document.getElementById('event-details-container').innerHTML = `
+                <div class="row">
+                    <div class="col-lg-8">
+                        <img src="${event.image}" alt="${event.title}" class="event-banner">
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <span class="badge badge-primary mb-2">${event.category}</span>
+                                <h1 class="mb-2">${event.title}</h1>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="rating">
+                                        ${'★'.repeat(Math.floor(event.rating))}${'☆'.repeat(5 - Math.floor(event.rating))}
+                                        <span>(${event.rating})</span>
+                                    </div>
+                                    ${isSoldOut ? '<span class="badge badge-danger">Sold Out</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${event.id}, this)">
+                                    ${isFavorite ? '❤️' : '🤍'}
+                                </button>
+                                <button class="share-btn" onclick="shareEvent(${event.id})">📤 Share</button>
+                            </div>
+                        </div>
+
+                        <div class="event-info mb-4">
+                            <div class="info-item">
+                                <div class="info-label">📅 Date</div>
+                                <div>${formatDate(event.date)}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">⏰ Time</div>
+                                <div>${event.time}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📍 Venue</div>
+                                <div>${event.venue}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">👤 Organizer</div>
+                                <div>${event.organizer}</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>About This Event</h3>
+                            <p class="text-muted">${event.description}</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>Event Schedule</h3>
+                            <div class="list-group">
+                                ${event.agenda.map(item => `
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">${item.time}</span>
+                                        <span>${item.title}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>Speakers</h3>
+                            <div class="row g-4">
+                                ${event.speakers.map(speaker => `
+                                    <div class="col-md-4">
+                                        <div class="speaker-card">
+                                            <img src="${speaker.image}" alt="${speaker.name}" class="speaker-img">
+                                            <h5>${speaker.name}</h5>
+                                            <p class="text-muted mb-0">${speaker.role}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>Gallery</h3>
+                            <div class="gallery">
+                                ${event.gallery.map(img => `
+                                    <img src="${img}" alt="Event Gallery" class="gallery-item">
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>Venue Location</h3>
+                            <div class="map-placeholder">
+                                <span class="text-muted">📍 Map Placeholder - ${event.venue}</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3>Ticket Types</h3>
+                            <div class="row g-4">
+                                ${event.ticketTypes.map((ticket, index) => `
+                                    <div class="col-md-4">
+                                        <div class="card h-100">
+                                            <div class="card-body">
+                                                <h5 class="card-title">${ticket.type}</h5>
+                                                <p class="price mb-3">${ticket.price === 0 ? 'Free' : '$' + ticket.price}</p>
+                                                <ul class="list-unstyled">
+                                                    ${ticket.features.map(feature => `
+                                                        <li>✓ ${feature}</li>
+                                                    `).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card position-sticky" style="top: 100px;">
+                            <div class="card-body">
+                                <h4 class="mb-3">Book Tickets</h4>
+                                <div class="mb-3">
+                                    <div class="price mb-1">${event.isFree ? 'Free' : '$' + event.price}</div>
+                                    <small class="text-muted">${event.isFree ? '' : 'per person'}</small>
+                                </div>
+                                <div class="mb-3">
+                                    <p><strong>🪑 Available Seats:</strong> ${event.availableSeats} / ${event.totalSeats}</p>
+                                </div>
+                                
+                                <div id="countdown-timer" class="mb-3"></div>
+                                
+                                ${isSoldOut ? `
+                                    <button class="btn btn-secondary w-100" disabled>Sold Out</button>
+                                ` : `
+                                    <a href="booking.html?id=${event.id}" class="btn btn-primary w-100 mb-2">Book Now</a>
+                                    <button class="btn btn-outline w-100" onclick="toggleFavorite(${event.id}, this)">
+                                        ${isFavorite ? '❤️ Remove from Favorites' : '🤍 Add to Favorites'}
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Start countdown timer
+            startCountdown(event.date, 'countdown-timer');
+        }
+
+        // Get event ID from URL
+        function getEventIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            const eventId = getEventIdFromUrl();
+            if (eventId) {
+                renderEventDetails(eventId);
+            } else {
+                window.location.href = 'events.html';
+            }
+        });
+    </script>
+</body>
+</html>
